@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Russian translation of the app, the home screen widget and the launcher shortcuts. Thanks to
+  @ddark008.
+
+### Fixed
+- Choosing "System language" again after selecting a language had no effect.
+
 ## [1.6.0-beta.1] - 2026-12-02
 
 ### Added

@@ -10,7 +10,8 @@ Thanks for helping! Please read [docs/development.md](docs/development.md) for s
    flutter analyze --fatal-infos
    flutter test --exclude-tags live
    ```
-4. Add tests for new behaviour; new UI text goes into `lib/l10n/*.arb` (English **and** German).
+4. Add tests for new behaviour; new UI text goes into `lib/l10n/*.arb` (English **and** German;
+   Russian too if you can, otherwise say so in the pull request).
 5. Update `CHANGELOG.md` under *Unreleased*.
 6. Open a pull request; CI must be green.
 

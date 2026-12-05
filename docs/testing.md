@@ -12,7 +12,7 @@
 | Notifications / background | ✅ code | scheduling interval unit-tested; real OS scheduling **not** automatically testable |
 | App lock (PIN hash, throttling, UI) | ✅ | unit (RFC 7914 vector) + widget tests |
 | Update checker (SemVer, security flag) | ✅ | unit tests |
-| Localisation en/de | ✅ | widget test switches language |
+| Localisation en/de/ru | ✅ | widget test switches language |
 
 Run: `flutter test --exclude-tags live`.
 

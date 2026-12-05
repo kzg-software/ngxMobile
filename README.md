@@ -59,7 +59,7 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 - **Receipt & ASN scanner** – file digital receipts from their QR code; scan ASN stickers on paper originals to jump to the document (offline too).
 - **Show in file picker** (Android) – other apps can pick your Paperless documents directly in the system file picker, e.g. to upload or attach them, without saving them first.
 - **Home screen widget** (Android) – number of documents in the inbox, updated by every sync, with buttons for scanning and uploading. The count is hidden while the app lock is enabled.
-- **Multiple servers**, German & English, in-app changelog, "recommend" sharing, update check via GitHub Releases, tablet layout (navigation rail).
+- **Multiple servers**, English, German & Russian, in-app changelog, "recommend" sharing, update check via GitHub Releases, tablet layout (navigation rail).
 
 ## Design
 
