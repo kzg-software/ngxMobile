@@ -6,13 +6,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
+Everything from 1.6.0-beta.1, plus the changes since.
+
 ### Added
 - Russian translation of the app, the home screen widget and the launcher shortcuts. Thanks to
   @ddark008.
+- Releases also include smaller APKs for a single CPU architecture
+  (`ngxMobile-arm64-v8a-<version>.apk`, `ngxMobile-armeabi-v7a-<version>.apk`,
+  `ngxMobile-x86_64-<version>.apk`), with checksums in `SHA256SUMS.txt`. The universal APK stays
+  the default download and comes first in the release, so the update check of 1.5 and older
+  installs it.
 
 ### Changed
-- The per-ABI APKs are named `ngxMobile-<abi>-<version>.apk`, so the universal APK comes first in
-  the release: the update check of 1.5 and older installs the first APK it finds.
+- Redesigned document list: documents in rounded card groups with month headings when sorted by
+  date, larger previews and rounded filter buttons that show the selection. The grid view uses
+  rounded cards as well.
+- Redesigned search: larger search field, the search mode (full text, title and content, title) as
+  a button next to the filters, the matching text of full-text results as a highlighted quote, and
+  saved searches, recent searches and search tips in card groups. "Save search" is a button in the
+  top bar.
+- The update check in the app always offers the universal APK.
+- Android version codes are now the build number × 10 (plus 1–3 for the per-ABI APKs), so you can
+  switch between the universal and the per-ABI APK with an update.
 
 ### Fixed
 - Choosing "System language" again after selecting a language had no effect.
