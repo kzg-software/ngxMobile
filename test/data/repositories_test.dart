@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ngx_mobile/data/api/paperless_api.dart';
 import 'package:ngx_mobile/data/db/app_database.dart';
@@ -206,6 +207,26 @@ void main() {
       expect(change.state, PendingChangeState.conflict);
       await session.sync.resolveConflict(change, ConflictChoice.keepLocal);
       expect(mock.documents.containsKey(data.policy), isFalse);
+    });
+
+    test('deleting the cached copy of an unchanged document is not a conflict', () async {
+      // The list works on cached documents, whose `modified` lost its
+      // sub-second part in the database.
+      await session.documents.refreshDocument(data.taxNotice);
+      final cached = (await session.documents.getCached(data.taxNotice))!;
+      await session.documents.queueDelete([cached]);
+      await session.sync.pushPending();
+      expect(await pending(), isEmpty);
+      expect(mock.documents.containsKey(data.taxNotice), isFalse);
+    });
+
+    test('delete conflicts flagged by older versions are re-checked', () async {
+      final doc = await session.documents.refreshDocument(data.taxNotice);
+      await session.documents.queueDelete([doc]);
+      await db.update(db.pendingChanges).write(PendingChangesCompanion(state: Value(PendingChangeState.conflict.name)));
+      await session.sync.pushPending();
+      expect(await pending(), isEmpty);
+      expect(mock.documents.containsKey(data.taxNotice), isFalse);
     });
 
     test('safe delete is executed', () async {

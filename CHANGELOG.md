@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-06
+
+### Fixed
+- Deleting a document no longer reports a conflict that has to be resolved under Synchronisation:
+  the local database stores times in whole seconds while Paperless reports microseconds, so an
+  unchanged document always looked modified on the server. Delete conflicts caused by this are
+  re-checked and resolved automatically with the next sync.
+
 ## [1.5.0] - 2026-12-01
 
 ### Added
