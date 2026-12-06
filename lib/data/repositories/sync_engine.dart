@@ -148,7 +148,15 @@ class SyncEngine {
   Future<void> pushPending([SyncReport? report]) async {
     final rows =
         await (db.select(db.pendingChanges)
-              ..where((t) => t.profileId.equals(profileId) & t.state.equals(PendingChangeState.pending.name))
+              ..where(
+                (t) =>
+                    t.profileId.equals(profileId) &
+                    (t.state.equals(PendingChangeState.pending.name) |
+                        // Re-checked: older versions flagged every offline
+                        // delete as a conflict (timestamp precision).
+                        (t.state.equals(PendingChangeState.conflict.name) &
+                            t.type.equals(PendingChangeType.delete.name))),
+              )
               ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
             .get();
     for (final row in rows) {
@@ -160,6 +168,8 @@ class SyncEngine {
             report?.pushed++;
           case _PushOutcome.conflict:
             report?.conflicts++;
+          case _PushOutcome.unchanged:
+            break;
         }
       } on AppException catch (e) {
         if (e.isConnectivityProblem) rethrow;
@@ -200,6 +210,7 @@ class SyncEngine {
 
     if (change.type == PendingChangeType.delete) {
       if (!ConflictResolver.isDeleteSafe(baseModified: change.baseModified, serverModified: server.modified)) {
+        if (change.state == PendingChangeState.conflict) return _PushOutcome.unchanged;
         await _markConflict(change, {'modified': server.modified?.toIso8601String()});
         await documents.cacheDocuments([server], withContent: true);
         return _PushOutcome.conflict;
@@ -510,4 +521,4 @@ class SyncEngine {
   }
 }
 
-enum _PushOutcome { done, conflict }
+enum _PushOutcome { done, conflict, unchanged }

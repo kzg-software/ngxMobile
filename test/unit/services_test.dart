@@ -78,14 +78,28 @@ void main() {
       expect(r[0].checksums?.name, 'SHA256SUMS.txt');
     });
 
-    test('offers the universal APK when per-ABI APKs are published too', () {
-      final json = release('v1.6.0');
-      json['assets'] = [
-        for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
-          {'name': 'ngxMobile-1.6.0-$abi.apk', 'browser_download_url': 'https://example/$abi', 'size': 1},
-        {'name': 'ngxMobile-1.6.0.apk', 'browser_download_url': 'https://example/universal', 'size': 1},
-      ];
-      expect(UpdateService.parseReleases([json]).single.apk?.url, 'https://example/universal');
+    for (final (label, name) in [
+      ('ABI before the version', (String abi) => 'ngxMobile-$abi-1.6.0.apk'),
+      ('ABI after the version (1.6.0-beta.1)', (String abi) => 'ngxMobile-1.6.0-beta.1-$abi.apk'),
+    ]) {
+      test('offers the universal APK when per-ABI APKs are published too: $label', () {
+        final json = release('v1.6.0');
+        json['assets'] = [
+          for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64'])
+            {'name': name(abi), 'browser_download_url': 'https://example/$abi', 'size': 1},
+          {'name': 'ngxMobile-1.6.0.apk', 'browser_download_url': 'https://example/universal', 'size': 1},
+        ];
+        expect(UpdateService.parseReleases([json]).single.apk?.url, 'https://example/universal');
+      });
+    }
+
+    test('per-ABI APK names sort after the universal APK (updater of 1.5 and older takes the first)', () {
+      final names = [
+        for (final abi in ['arm64-v8a', 'armeabi-v7a', 'x86_64']) 'ngxMobile-$abi-1.6.0.apk',
+        'ngxMobile-1.6.0.apk',
+      ]..sort();
+      expect(names.first, 'ngxMobile-1.6.0.apk');
+      expect(names.map((n) => n.toLowerCase()).toList()..sort(), [for (final n in names) n.toLowerCase()]);
     });
 
     test('network errors become AppException and do not escape as raw errors', () async {

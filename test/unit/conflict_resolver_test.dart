@@ -112,6 +112,15 @@ void main() {
         isFalse,
       );
     });
+    test('ignores sub-second differences (database precision)', () {
+      expect(
+        ConflictResolver.isDeleteSafe(
+          baseModified: base,
+          serverModified: base.add(const Duration(milliseconds: 999, microseconds: 999)),
+        ),
+        isTrue,
+      );
+    });
     test('safe when timestamps are unknown', () {
       expect(ConflictResolver.isDeleteSafe(baseModified: null, serverModified: base), isTrue);
     });

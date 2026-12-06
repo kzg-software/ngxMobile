@@ -75,7 +75,9 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "dist/ngxMobile-$v.apk"
           flutter build apk --release --split-per-abi
           for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/ngxMobile-$v-$abi.apk"
+            # ABI before the version: GitHub lists assets by name, and the updater
+            # of 1.5 and older takes the first APK, which must be the universal one.
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/ngxMobile-$abi-$v.apk"
           done
       - name: Verify signatures and version codes, write checksums
         run: |
@@ -120,7 +122,7 @@ jobs:
             echo
             echo "### Downloads"
             echo "- **Android:** \`ngxMobile-$v.apk\` (direct install, runs on every device)"
-            echo "- **Smaller APKs for one CPU architecture:** \`ngxMobile-$v-arm64-v8a.apk\` (almost all current phones) · \`ngxMobile-$v-armeabi-v7a.apk\` (older 32-bit phones) · \`ngxMobile-$v-x86_64.apk\` (emulators, Chromebooks). Not sure? Take the universal APK."
+            echo "- **Smaller APKs for one CPU architecture:** \`ngxMobile-arm64-v8a-$v.apk\` (almost all current phones) · \`ngxMobile-armeabi-v7a-$v.apk\` (older 32-bit phones) · \`ngxMobile-x86_64-$v.apk\` (emulators, Chromebooks). Not sure? Take the universal APK."
             echo "- Verify with \`sha256sum -c SHA256SUMS.txt\`; the signing certificate is listed in \`signing-certificate.txt\`."
           } >> notes.md
           cat notes.md

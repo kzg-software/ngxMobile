@@ -8,8 +8,9 @@
 3. Open the APK and allow installation from your browser/file manager when asked.
 
 `ngxMobile-<version>.apk` runs on every device. Each release also has smaller APKs that only contain
-the code for one CPU architecture: `-arm64-v8a` for almost all current phones, `-armeabi-v7a` for
-older 32-bit phones and `-x86_64` for emulators and Chromebooks. If you are not sure, take the
+the code for one CPU architecture: `ngxMobile-arm64-v8a-<version>.apk` for almost all current
+phones, `ngxMobile-armeabi-v7a-<version>.apk` for older 32-bit phones and
+`ngxMobile-x86_64-<version>.apk` for emulators and Chromebooks. If you are not sure, take the
 universal APK. All of them are signed with the same key, so later updates can use either file.
 Requires Android 7.0 (API 24) or newer. Dynamic colour needs Android 12+.
 

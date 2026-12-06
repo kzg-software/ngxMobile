@@ -63,7 +63,8 @@ class MockPaperless {
   /// Deterministic timestamps that always increase.
   String _now() {
     _clock++;
-    return DateTime.utc(2026, 11, 1, 12).add(Duration(minutes: _clock)).toIso8601String();
+    // Microseconds like a real server (the local database keeps seconds).
+    return DateTime.utc(2026, 11, 1, 12).add(Duration(minutes: _clock, microseconds: 123456)).toIso8601String();
   }
 
   int addLabel(String kind, String name, {String? color, bool inbox = false}) {

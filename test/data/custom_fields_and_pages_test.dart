@@ -169,7 +169,12 @@ void main() {
       final cached = (await session.documents.getCached(data.policy))!;
       expect(mock.documents[data.policy]!['rotation'], 90);
       final serverModified = DateTime.parse(mock.documents[data.policy]!['modified']! as String);
-      expect(cached.modified!.isAtSameMomentAs(serverModified), isTrue, reason: 'cached the final version');
+      // The database keeps whole seconds.
+      expect(
+        cached.modified!.millisecondsSinceEpoch ~/ 1000,
+        serverModified.millisecondsSinceEpoch ~/ 1000,
+        reason: 'cached the final version',
+      );
       expect(cached.title, 'Changed elsewhere');
     });
 

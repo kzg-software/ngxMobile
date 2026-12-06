@@ -10,8 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Russian translation of the app, the home screen widget and the launcher shortcuts. Thanks to
   @ddark008.
 
+### Changed
+- The per-ABI APKs are named `ngxMobile-<abi>-<version>.apk`, so the universal APK comes first in
+  the release: the update check of 1.5 and older installs the first APK it finds.
+
 ### Fixed
 - Choosing "System language" again after selecting a language had no effect.
+- Deleting a document no longer reports a conflict that has to be resolved under Synchronisation
+  (also in 1.5.1).
 
 ## [1.6.0-beta.1] - 2026-12-02
 
@@ -30,6 +36,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - The update check in the app always offers the universal APK.
 - Android version codes are now the build number × 10 (plus 1–3 for the per-ABI APKs), so you can
   switch between the universal and the per-ABI APK with an update.
+
+## [1.5.1] - 2026-12-06
+
+### Fixed
+- Deleting a document no longer reports a conflict that has to be resolved under Synchronisation:
+  the local database stores times in whole seconds while Paperless reports microseconds, so an
+  unchanged document always looked modified on the server. Delete conflicts caused by this are
+  re-checked and resolved automatically with the next sync.
 
 ## [1.5.0] - 2026-12-01
 

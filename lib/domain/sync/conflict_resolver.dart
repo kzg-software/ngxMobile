@@ -161,10 +161,16 @@ abstract final class ConflictResolver {
 
   /// A delete is safe if the server copy was not modified after the version
   /// the user saw. Otherwise the user has to confirm.
+  ///
+  /// Compared in whole seconds: the local database stores timestamps with
+  /// second precision while the server reports microseconds, so the cached
+  /// copy of an unchanged document would otherwise always look older.
   static bool isDeleteSafe({DateTime? baseModified, DateTime? serverModified}) {
     if (baseModified == null || serverModified == null) return true;
-    return !serverModified.isAfter(baseModified);
+    return _seconds(serverModified) <= _seconds(baseModified);
   }
+
+  static int _seconds(DateTime t) => t.millisecondsSinceEpoch ~/ 1000;
 
   static bool valuesEqual(Object? a, Object? b) {
     if (a is List && b is List) {
