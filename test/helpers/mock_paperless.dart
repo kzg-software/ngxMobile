@@ -51,6 +51,9 @@ class MockPaperless {
   int pageVersionDelayReads = 0;
   final Map<int, (int, void Function())> _pendingVersions = {};
 
+  /// Like Paperless-ngx 3.6: adding a note answers with the notes from before.
+  bool staleNotesOnPost = false;
+
   /// Bulk edit tasks fail (page operations on a broken PDF, …).
   bool failBulkTasks = false;
 
@@ -300,12 +303,14 @@ class MockPaperless {
         final docId = int.parse(id);
         final list = notes.putIfAbsent(docId, () => []);
         if (request.method == 'POST') {
+          final before = [...list];
           list.add({
             'id': _nextId++,
             'note': request.jsonBody['note'],
             'created': _now(),
             'user': {'id': 1, 'username': username},
           });
+          if (staleNotesOnPost) return ok(before);
         } else if (request.method == 'DELETE') {
           list.removeWhere((n) => '${n['id']}' == request.query['id']);
         }

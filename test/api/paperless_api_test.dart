@@ -185,6 +185,12 @@ void main() {
       expect(progressCalls, greaterThan(0));
     });
 
+    test('a new note is returned even when the server answers with the old notes (Paperless-ngx 3.6)', () async {
+      mock.staleNotesOnPost = true;
+      final notes = await api.addNote(data.electricity, 'Paid on 12.11.');
+      expect(notes.map((n) => n.note), ['Paid on 12.11.']);
+    });
+
     test('thumbnail, metadata, notes, history, suggestions', () async {
       expect(await api.getThumbnail(data.electricity), isNotEmpty);
       expect((await api.getMetadata(data.electricity)).hasArchiveVersion, isTrue);

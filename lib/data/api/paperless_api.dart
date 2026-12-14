@@ -358,12 +358,17 @@ class PaperlessApi {
     return _parseList(r.data, DocumentNote.fromJson);
   });
 
+  /// Adds a note and returns all notes of the document.
+  ///
+  /// The notes are read again afterwards: Paperless-ngx 3.6 answers the POST
+  /// with the notes from before the new one was added.
   Future<List<DocumentNote>> addNote(int id, String note) => _guard(() async {
-    final r = await _dio.post<Object?>(
+    await _dio.post<Object?>(
       'documents/$id/notes/',
       data: {'note': note},
       options: Options(contentType: Headers.jsonContentType),
     );
+    final r = await _dio.get<Object?>('documents/$id/notes/');
     return _parseList(r.data, DocumentNote.fromJson);
   });
 

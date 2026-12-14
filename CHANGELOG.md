@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- With Paperless-ngx 3.6, a new note did not appear until the document was opened again: the
+  server answers with the notes from before the new one, so the app now reads them again.
+
 ## [1.7.0] - 2026-12-14
 
 ### Added
