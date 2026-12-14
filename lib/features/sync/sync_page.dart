@@ -13,6 +13,7 @@ import '../../domain/models/document.dart';
 import '../../domain/models/label.dart';
 import '../../domain/models/sync_models.dart';
 import '../../domain/sync/conflict_resolver.dart';
+import '../../shared/widgets/readable_width.dart';
 import '../../shared/widgets/states.dart';
 
 String fieldLabel(AppLocalizations l, String field) => switch (field) {
@@ -68,109 +69,114 @@ class SyncPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Insets.xl),
-        children: [
-          if (offline) const OfflineBanner(),
-          Padding(
-            padding: const EdgeInsets.all(Insets.page),
-            child: Container(
-              padding: const EdgeInsets.all(Insets.lg),
-              decoration: BoxDecoration(color: scheme.surfaceContainerLow, borderRadius: Radii.all(Radii.lg)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      if (status.isSyncing)
-                        const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))
-                      else
-                        Icon(
-                          status.lastError != null ? Icons.sync_problem : Icons.cloud_done_outlined,
-                          color: status.lastError != null ? scheme.error : scheme.primary,
+      body: ReadableWidth(
+        child: ListView(
+          padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + Insets.xl),
+          children: [
+            if (offline) const OfflineBanner(),
+            Padding(
+              padding: const EdgeInsets.all(Insets.page),
+              child: Container(
+                padding: const EdgeInsets.all(Insets.lg),
+                decoration: BoxDecoration(color: scheme.surfaceContainerLow, borderRadius: Radii.all(Radii.lg)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (status.isSyncing)
+                          const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 3))
+                        else
+                          Icon(
+                            status.lastError != null ? Icons.sync_problem : Icons.cloud_done_outlined,
+                            color: status.lastError != null ? scheme.error : scheme.primary,
+                          ),
+                        const SizedBox(width: Insets.md),
+                        Expanded(
+                          child: Text(
+                            status.isSyncing
+                                ? _stepLabel(l, status.progressLabel)
+                                : status.lastError != null
+                                ? l.syncFailedShort
+                                : l.upToDate,
+                            style: theme.textTheme.titleMedium,
+                          ),
                         ),
-                      const SizedBox(width: Insets.md),
-                      Expanded(
-                        child: Text(
-                          status.isSyncing
-                              ? _stepLabel(l, status.progressLabel)
-                              : status.lastError != null
-                              ? l.syncFailedShort
-                              : l.upToDate,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: Insets.sm),
-                  Text(l.lastSynced(formatRelative(context, status.lastSuccess)), style: theme.textTheme.bodyMedium),
-                  if (status.lastError != null)
-                    Text(
-                      l.lastErrorDetail(status.lastError!),
-                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
+                      ],
                     ),
-                  const SizedBox(height: Insets.xs),
-                  Text(
-                    settings.autoSync ? l.autoSyncEvery(settings.syncIntervalMinutes) : l.autoSyncOff,
-                    style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(height: Insets.lg),
-                  Wrap(
-                    spacing: Insets.sm,
-                    runSpacing: Insets.sm,
-                    children: [
-                      FilledButton.icon(
-                        onPressed: status.isSyncing
-                            ? null
-                            : () => ref.read(syncControllerProvider.notifier).sync(manual: true),
-                        icon: const Icon(Icons.sync),
-                        label: Text(l.syncNow),
+                    const SizedBox(height: Insets.sm),
+                    Text(l.lastSynced(formatRelative(context, status.lastSuccess)), style: theme.textTheme.bodyMedium),
+                    if (status.lastError != null)
+                      Text(
+                        l.lastErrorDetail(status.lastError!),
+                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
                       ),
-                      OutlinedButton(
-                        onPressed: status.isSyncing
-                            ? null
-                            : () => ref.read(syncControllerProvider.notifier).sync(manual: true, fullReconcile: true),
-                        child: Text(l.fullSync),
-                      ),
-                    ],
-                  ),
-                ],
+                    const SizedBox(height: Insets.xs),
+                    Text(
+                      settings.autoSync ? l.autoSyncEvery(settings.syncIntervalMinutes) : l.autoSyncOff,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                    const SizedBox(height: Insets.lg),
+                    Wrap(
+                      spacing: Insets.sm,
+                      runSpacing: Insets.sm,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: status.isSyncing
+                              ? null
+                              : () => ref.read(syncControllerProvider.notifier).sync(manual: true),
+                          icon: const Icon(Icons.sync),
+                          label: Text(l.syncNow),
+                        ),
+                        OutlinedButton(
+                          onPressed: status.isSyncing
+                              ? null
+                              : () => ref.read(syncControllerProvider.notifier).sync(manual: true, fullReconcile: true),
+                          child: Text(l.fullSync),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (changes.isEmpty)
+            if (changes.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.page),
+                child: Row(
+                  children: [
+                    Icon(Icons.check, color: scheme.primary),
+                    const SizedBox(width: Insets.md),
+                    Expanded(child: Text(l.noPendingChanges)),
+                  ],
+                ),
+              ),
+            if (conflicts.isNotEmpty) ...[
+              SectionHeader(title: l.conflicts),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.page, 0, Insets.page, Insets.sm),
+                child: Text(l.conflictsExplanation, style: theme.textTheme.bodySmall),
+              ),
+              for (final c in conflicts) _ChangeTile(change: c),
+            ],
+            if (failed.isNotEmpty) ...[
+              SectionHeader(title: l.failedChanges),
+              for (final c in failed) _ChangeTile(change: c),
+            ],
+            if (pending.isNotEmpty) ...[
+              SectionHeader(title: l.pendingChanges),
+              for (final c in pending) _ChangeTile(change: c),
+            ],
+            SectionHeader(title: l.aboutSync),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-              child: Row(
-                children: [
-                  Icon(Icons.check, color: scheme.primary),
-                  const SizedBox(width: Insets.md),
-                  Expanded(child: Text(l.noPendingChanges)),
-                ],
+              child: Text(
+                l.syncExplanation,
+                style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),
-          if (conflicts.isNotEmpty) ...[
-            SectionHeader(title: l.conflicts),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.page, 0, Insets.page, Insets.sm),
-              child: Text(l.conflictsExplanation, style: theme.textTheme.bodySmall),
-            ),
-            for (final c in conflicts) _ChangeTile(change: c),
           ],
-          if (failed.isNotEmpty) ...[
-            SectionHeader(title: l.failedChanges),
-            for (final c in failed) _ChangeTile(change: c),
-          ],
-          if (pending.isNotEmpty) ...[
-            SectionHeader(title: l.pendingChanges),
-            for (final c in pending) _ChangeTile(change: c),
-          ],
-          SectionHeader(title: l.aboutSync),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-            child: Text(l.syncExplanation, style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant)),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/document_pane.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../core/errors/app_exception.dart';
@@ -26,9 +27,13 @@ import 'document_actions.dart';
 import 'document_providers.dart';
 
 class DocumentDetailPage extends ConsumerStatefulWidget {
-  const DocumentDetailPage({super.key, required this.documentId});
+  const DocumentDetailPage({super.key, required this.documentId, this.onClose});
 
   final int documentId;
+
+  /// Set when shown in the detail pane next to the list (wide windows):
+  /// closes the pane instead of leaving the page.
+  final VoidCallback? onClose;
 
   @override
   ConsumerState<DocumentDetailPage> createState() => _DocumentDetailPageState();
@@ -50,7 +55,7 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage> {
 
     if (doc == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(leading: _closeButton(context, widget.onClose)),
         body: switch (refresh) {
           AsyncError(:final error) =>
             AppException.from(error).kind == AppErrorKind.notFound
@@ -60,16 +65,25 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage> {
         },
       );
     }
-    return _DetailScaffold(document: doc, refreshing: refresh.isLoading, refreshError: refresh.error);
+    return _DetailScaffold(
+      document: doc,
+      refreshing: refresh.isLoading,
+      refreshError: refresh.error,
+      onClose: widget.onClose,
+    );
   }
 }
 
+Widget? _closeButton(BuildContext context, VoidCallback? onClose) =>
+    onClose == null ? null : IconButton(tooltip: context.l10n.close, icon: const Icon(Icons.close), onPressed: onClose);
+
 class _DetailScaffold extends ConsumerWidget {
-  const _DetailScaffold({required this.document, required this.refreshing, this.refreshError});
+  const _DetailScaffold({required this.document, required this.refreshing, this.refreshError, this.onClose});
 
   final PaperlessDocument document;
   final bool refreshing;
   final Object? refreshError;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,6 +104,7 @@ class _DetailScaffold extends ConsumerWidget {
         appBar: AppBar(
           backgroundColor: background,
           scrolledUnderElevation: 0,
+          leading: _closeButton(context, onClose),
           actions: [
             IconButton(
               tooltip: isFavorite ? l.removeFavorite : l.addFavorite,
@@ -161,7 +176,9 @@ class _DetailScaffold extends ConsumerWidget {
                   leadingIcon: Icon(Icons.delete_outline, color: scheme.error),
                   onPressed: doc.userCanChange
                       ? () async {
-                          if (await deleteDocuments(context, ref, [doc]) && context.mounted) context.pop();
+                          if (await deleteDocuments(context, ref, [doc]) && context.mounted) {
+                            onClose == null ? context.pop() : onClose!();
+                          }
                         }
                       : null,
                   child: Text(l.delete, style: TextStyle(color: doc.userCanChange ? scheme.error : null)),
@@ -407,7 +424,7 @@ class _DetailsTab extends ConsumerWidget {
 
     final custom = [
       for (final v in doc.customFields)
-        if (fields[v.fieldId] case final field?) _customFieldRow(context, field, v.value),
+        if (fields[v.fieldId] case final field?) _customFieldRow(context, ref, field, v.value),
     ];
     final tags = [for (final id in doc.tagIds) ?store.tags[id]];
 
@@ -492,7 +509,7 @@ class _DetailsTab extends ConsumerWidget {
   }
 }
 
-Widget _customFieldRow(BuildContext context, CustomField field, Object? value) {
+Widget _customFieldRow(BuildContext context, WidgetRef ref, CustomField field, Object? value) {
   final theme = Theme.of(context);
   if (field.type == CustomFieldType.documentLink && asIntList(value).isNotEmpty) {
     return ListTile(
@@ -509,7 +526,7 @@ Widget _customFieldRow(BuildContext context, CustomField field, Object? value) {
                 constraints: const BoxConstraints(maxWidth: 220),
                 child: LinkedDocumentTitle(documentId: id),
               ),
-              onPressed: () => context.push(Routes.document(id)),
+              onPressed: () => openDocument(context, ref, id),
             ),
         ],
       ),

@@ -88,27 +88,36 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                   for (final slide in slides)
                     SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(horizontal: Insets.xxl, vertical: Insets.lg),
-                      child: Column(
-                        children: [
-                          Container(
-                            width: 200,
-                            height: 200,
-                            decoration: BoxDecoration(color: slide.colors.$1, shape: BoxShape.circle),
-                            child: Icon(slide.icon, size: 88, color: slide.colors.$2),
+                      // Short lines on tablets.
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: Column(
+                            children: [
+                              Container(
+                                width: 200,
+                                height: 200,
+                                decoration: BoxDecoration(color: slide.colors.$1, shape: BoxShape.circle),
+                                child: Icon(slide.icon, size: 88, color: slide.colors.$2),
+                              ),
+                              const SizedBox(height: Insets.xxl + Insets.sm),
+                              Text(
+                                slide.title,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
+                              ),
+                              const SizedBox(height: Insets.lg),
+                              Text(
+                                slide.text,
+                                textAlign: TextAlign.center,
+                                style: theme.textTheme.bodyLarge?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                  height: 1.45,
+                                ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: Insets.xxl + Insets.sm),
-                          Text(
-                            slide.title,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: Insets.lg),
-                          Text(
-                            slide.text,
-                            textAlign: TextAlign.center,
-                            style: theme.textTheme.bodyLarge?.copyWith(color: scheme.onSurfaceVariant, height: 1.45),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                 ],

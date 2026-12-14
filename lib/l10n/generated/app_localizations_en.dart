@@ -565,6 +565,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get close => 'Close';
+
+  @override
   String get color => 'Color';
 
   @override
@@ -901,6 +904,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentTypes => 'Document types';
+
+  @override
+  String get documentViewer => 'Document viewer';
 
   @override
   String get documents => 'Documents';
@@ -1590,6 +1596,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newTemplate => 'New template';
 
   @override
+  String get nextPage => 'Next page';
+
+  @override
   String get no => 'No';
 
   @override
@@ -1912,6 +1921,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get pageMode => 'Page view';
+
+  @override
+  String get pageModeContinuous => 'Scroll continuously';
+
+  @override
+  String get pageModeFacing => 'Two pages (book)';
+
+  @override
+  String get pageModeHint =>
+      'Single and two pages: swipe sideways or tap the left or right edge to turn the page. Two pages are shown side by side when the screen is wider than tall.';
+
+  @override
+  String get pageModeSingle => 'Single pages';
+
+  @override
   String pageNumber(int page) {
     return 'Page $page';
   }
@@ -1937,6 +1962,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pages => 'Pages';
+
+  @override
+  String pagesOf(String pages, int count) {
+    return 'Pages $pages of $count';
+  }
 
   @override
   String pagesSelected(int count) {
@@ -2016,6 +2046,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get previewUnavailableMessage => 'This file type cannot be displayed in the app.';
+
+  @override
+  String get previousPage => 'Previous page';
 
   @override
   String get privacy => 'Privacy';
@@ -2317,6 +2350,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectAll => 'Select all';
+
+  @override
+  String get selectDocument => 'No document selected';
+
+  @override
+  String get selectDocumentMessage => 'Choose a document on the left to see its details here.';
 
   @override
   String selectedCount(int count) {

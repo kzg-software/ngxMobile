@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/document_pane.dart';
 import '../../app/providers.dart';
-import '../../app/router.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
@@ -55,7 +54,7 @@ class FavoritesPage extends ConsumerWidget {
               child: DocumentTile(
                 document: doc,
                 layout: layout == DocumentListLayout.grid ? DocumentListLayout.comfortable : layout,
-                onTap: () => context.push(Routes.document(doc.id)),
+                onTap: () => openDocument(context, ref, doc.id),
               ),
             );
           },

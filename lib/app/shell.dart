@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n.dart';
 import '../core/theme/tokens.dart';
+import '../features/upload/add_document_sheet.dart';
+import 'document_pane.dart';
 import 'providers.dart';
 import 'router.dart';
 
@@ -15,13 +17,18 @@ class _Destination {
 }
 
 /// Adaptive navigation: bottom navigation bar on phones, navigation rail with
-/// an upload FAB on tablets / landscape.
+/// an "add document" button on tablets / landscape. Wide windows (tablets in
+/// landscape, desktops) show documents next to the list ([DocumentPane]).
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
 
   void _go(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
+
+  /// Branches that are lists of documents: the detail pane is always shown
+  /// there (with a hint while nothing is selected).
+  static const _listBranches = {1, 2, 3};
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +41,19 @@ class AppShell extends ConsumerWidget {
       _Destination(Icons.menu_rounded, Icons.menu_open_rounded, l.navMore),
     ];
     final size = WindowSize.of(context);
+    // List and details side by side need width and some height: not on
+    // phones turned sideways.
+    final paneMode = size == WindowSize.expanded && MediaQuery.sizeOf(context).height >= 480;
+    final paneDocument = ref.watch(documentPaneProvider);
+    if (!paneMode && paneDocument != null) {
+      // The window got too narrow for the pane (e.g. the tablet was turned):
+      // keep the document open as a page of its own.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (ref.read(documentPaneProvider) != paneDocument || !context.mounted) return;
+        ref.read(documentPaneProvider.notifier).close();
+        GoRouter.of(context).push(Routes.document(paneDocument));
+      });
+    }
 
     if (size.isCompact) {
       final floating = ref.watch(settingsProvider.select((s) => s.floatingNavBar));
@@ -113,55 +133,81 @@ class AppShell extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        right: false,
-        child: Row(
-          children: [
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
-              child: NavigationRail(
-                selectedIndex: shell.currentIndex,
-                onDestinationSelected: _go,
-                groupAlignment: -0.85,
-                leading: Padding(
-                  padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.sm),
-                  child: FloatingActionButton(
-                    heroTag: 'rail-upload',
-                    elevation: 0,
-                    tooltip: l.upload,
-                    onPressed: () => context.push(Routes.upload),
-                    child: const Icon(Icons.upload_file_outlined),
+    final showPane = paneMode && (paneDocument != null || _listBranches.contains(shell.currentIndex));
+    return PopScope(
+      // Back closes the document in the pane first.
+      canPop: !showPane || paneDocument == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) ref.read(documentPaneProvider.notifier).close();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          right: false,
+          child: Row(
+            children: [
+              MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.3,
+                child: NavigationRail(
+                  selectedIndex: shell.currentIndex,
+                  onDestinationSelected: _go,
+                  labelType: NavigationRailLabelType.all,
+                  groupAlignment: -0.85,
+                  leading: Padding(
+                    padding: const EdgeInsets.only(top: Insets.lg, bottom: Insets.sm),
+                    child: FloatingActionButton(
+                      heroTag: 'rail-add-document',
+                      elevation: 0,
+                      tooltip: l.addDocument,
+                      onPressed: () => showAddDocumentSheet(context, ref),
+                      child: const Icon(Icons.add),
+                    ),
                   ),
-                ),
-                trailing: Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(bottom: Insets.lg),
-                      child: IconButton(
-                        tooltip: l.settings,
-                        icon: const Icon(Icons.settings_outlined),
-                        onPressed: () => context.push(Routes.settings),
+                  trailing: Expanded(
+                    child: Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: Insets.lg),
+                        child: IconButton(
+                          tooltip: l.settings,
+                          icon: const Icon(Icons.settings_outlined),
+                          onPressed: () => context.push(Routes.settings),
+                        ),
                       ),
                     ),
                   ),
+                  destinations: [
+                    for (final d in destinations)
+                      NavigationRailDestination(
+                        icon: Icon(d.icon),
+                        selectedIcon: Icon(d.selectedIcon),
+                        label: Text(d.label),
+                      ),
+                  ],
                 ),
-                destinations: [
-                  for (final d in destinations)
-                    NavigationRailDestination(
-                      icon: Icon(d.icon),
-                      selectedIcon: Icon(d.selectedIcon),
-                      label: Text(d.label),
-                    ),
-                ],
               ),
-            ),
-            const VerticalDivider(width: 1),
-            Expanded(child: shell),
-          ],
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: DocumentPaneScope(
+                  enabled: paneMode,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final listWidth = showPane
+                          ? (constraints.maxWidth * 0.42).clamp(360.0, 520.0)
+                          : constraints.maxWidth;
+                      return Row(
+                        children: [
+                          SizedBox(width: listWidth, child: shell),
+                          if (showPane) ...[const VerticalDivider(width: 1), const Expanded(child: DocumentPane())],
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

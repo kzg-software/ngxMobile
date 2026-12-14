@@ -213,6 +213,7 @@ void main() {
         themeMode: AppThemeMode.dark,
         localeCode: 'de',
         listLayout: DocumentListLayout.grid,
+        pdfPageMode: PdfPageMode.facing,
         dashboardSections: [DashboardSection.inbox],
         lockEnabled: true,
         lockTimeoutSeconds: 60,

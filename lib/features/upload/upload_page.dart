@@ -16,6 +16,7 @@ import '../../domain/models/label.dart';
 import '../../domain/models/sync_models.dart';
 import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/label_picker.dart';
+import '../../shared/widgets/readable_width.dart';
 import '../../shared/widgets/states.dart';
 import 'upload_actions.dart';
 
@@ -183,155 +184,157 @@ class _UploadPageState extends ConsumerState<UploadPage> {
           ),
         ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: Insets.sm),
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-            child: Wrap(
-              spacing: Insets.sm,
-              runSpacing: Insets.sm,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: () => _add(() async => [?await scanDocument(context, ref)]),
-                  icon: const Icon(Icons.document_scanner_outlined),
-                  label: Text(l.scan),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: () => _add(() => pickDocumentFiles(ref)),
-                  icon: const Icon(Icons.attach_file),
-                  label: Text(l.chooseFiles),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: () => _add(() => pickImages(ref)),
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text(l.gallery),
-                ),
-                FilledButton.tonalIcon(
-                  onPressed: () => _add(() async => [?await takePhoto(ref)]),
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: Text(l.camera),
-                ),
-              ],
-            ),
-          ),
-          SectionHeader(title: l.selectedFiles),
-          if (_files.isEmpty)
+      body: ReadableWidth(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: Insets.sm),
+          children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-              child: Text(
-                l.noFilesSelected,
-                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              child: Wrap(
+                spacing: Insets.sm,
+                runSpacing: Insets.sm,
+                children: [
+                  FilledButton.tonalIcon(
+                    onPressed: () => _add(() async => [?await scanDocument(context, ref)]),
+                    icon: const Icon(Icons.document_scanner_outlined),
+                    label: Text(l.scan),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _add(() => pickDocumentFiles(ref)),
+                    icon: const Icon(Icons.attach_file),
+                    label: Text(l.chooseFiles),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _add(() => pickImages(ref)),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l.gallery),
+                  ),
+                  FilledButton.tonalIcon(
+                    onPressed: () => _add(() async => [?await takePhoto(ref)]),
+                    icon: const Icon(Icons.photo_camera_outlined),
+                    label: Text(l.camera),
+                  ),
+                ],
               ),
             ),
-          for (final (i, f) in _files.indexed)
-            ListTile(
-              leading: Icon(
-                f.name.toLowerCase().endsWith('.pdf')
-                    ? Icons.picture_as_pdf_outlined
-                    : Icons.insert_drive_file_outlined,
+            SectionHeader(title: l.selectedFiles),
+            if (_files.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Insets.page),
+                child: Text(
+                  l.noFilesSelected,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
               ),
-              title: Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-              subtitle: Text(_size(context, f.path)),
-              trailing: IconButton(
-                tooltip: l.remove,
-                icon: const Icon(Icons.close),
-                onPressed: () => setState(() => _files.removeAt(i)),
+            for (final (i, f) in _files.indexed)
+              ListTile(
+                leading: Icon(
+                  f.name.toLowerCase().endsWith('.pdf')
+                      ? Icons.picture_as_pdf_outlined
+                      : Icons.insert_drive_file_outlined,
+                ),
+                title: Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text(_size(context, f.path)),
+                trailing: IconButton(
+                  tooltip: l.remove,
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => _files.removeAt(i)),
+                ),
               ),
-            ),
-          SectionHeader(title: l.metadataOptional),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Insets.page),
-            child: Column(
-              children: [
-                if (_files.length <= 1) ...[
-                  TextField(
-                    controller: _title,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                      labelText: l.title,
-                      hintText: l.titleFromFile,
-                      prefixIcon: const Icon(Icons.title),
+            SectionHeader(title: l.metadataOptional),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Insets.page),
+              child: Column(
+                children: [
+                  if (_files.length <= 1) ...[
+                    TextField(
+                      controller: _title,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                        labelText: l.title,
+                        hintText: l.titleFromFile,
+                        prefixIcon: const Icon(Icons.title),
+                      ),
+                    ),
+                    const SizedBox(height: Insets.md),
+                  ],
+                  InkWell(
+                    borderRadius: Radii.all(Radii.md),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: _created ?? DateTime.now(),
+                        firstDate: DateTime(1900),
+                        lastDate: DateTime(DateTime.now().year + 5),
+                      );
+                      if (picked != null) setState(() => _created = picked);
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l.created,
+                        prefixIcon: const Icon(Icons.event_outlined),
+                        suffixIcon: _created == null
+                            ? null
+                            : IconButton(
+                                icon: const Icon(Icons.clear),
+                                tooltip: l.clear,
+                                onPressed: () => setState(() => _created = null),
+                              ),
+                      ),
+                      child: Text(_created == null ? l.automatic : formatDate(context, _created)),
                     ),
                   ),
                   const SizedBox(height: Insets.md),
-                ],
-                InkWell(
-                  borderRadius: Radii.all(Radii.md),
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: context,
-                      initialDate: _created ?? DateTime.now(),
-                      firstDate: DateTime(1900),
-                      lastDate: DateTime(DateTime.now().year + 5),
-                    );
-                    if (picked != null) setState(() => _created = picked);
-                  },
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: l.created,
-                      prefixIcon: const Icon(Icons.event_outlined),
-                      suffixIcon: _created == null
-                          ? null
-                          : IconButton(
-                              icon: const Icon(Icons.clear),
-                              tooltip: l.clear,
-                              onPressed: () => setState(() => _created = null),
+                  picker(LabelKind.correspondent, Icons.person_outline, _correspondent, (v) => _correspondent = v),
+                  picker(LabelKind.documentType, Icons.category_outlined, _type, (v) => _type = v),
+                  picker(LabelKind.storagePath, Icons.folder_outlined, _storagePath, (v) => _storagePath = v),
+                  InkWell(
+                    borderRadius: Radii.all(Radii.md),
+                    onTap: () async {
+                      final result = await pickLabels(context, kind: LabelKind.tag, selected: _tags);
+                      if (result != null) setState(() => _tags = result);
+                    },
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l.tags,
+                        prefixIcon: const Icon(Icons.sell_outlined),
+                        suffixIcon: const Icon(Icons.arrow_drop_down),
+                      ),
+                      child: _tags.isEmpty
+                          ? Text(l.automatic)
+                          : Wrap(
+                              spacing: 4,
+                              runSpacing: 4,
+                              children: [
+                                for (final id in _tags)
+                                  if (store.tags[id] case final tag?) TagPill(tag: tag),
+                              ],
                             ),
                     ),
-                    child: Text(_created == null ? l.automatic : formatDate(context, _created)),
                   ),
-                ),
-                const SizedBox(height: Insets.md),
-                picker(LabelKind.correspondent, Icons.person_outline, _correspondent, (v) => _correspondent = v),
-                picker(LabelKind.documentType, Icons.category_outlined, _type, (v) => _type = v),
-                picker(LabelKind.storagePath, Icons.folder_outlined, _storagePath, (v) => _storagePath = v),
-                InkWell(
-                  borderRadius: Radii.all(Radii.md),
-                  onTap: () async {
-                    final result = await pickLabels(context, kind: LabelKind.tag, selected: _tags);
-                    if (result != null) setState(() => _tags = result);
-                  },
-                  child: InputDecorator(
-                    decoration: InputDecoration(
-                      labelText: l.tags,
-                      prefixIcon: const Icon(Icons.sell_outlined),
-                      suffixIcon: const Icon(Icons.arrow_drop_down),
+                  if (_files.length <= 1) ...[
+                    const SizedBox(height: Insets.md),
+                    TextField(
+                      controller: _asn,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(labelText: l.asn, prefixIcon: const Icon(Icons.tag)),
                     ),
-                    child: _tags.isEmpty
-                        ? Text(l.automatic)
-                        : Wrap(
-                            spacing: 4,
-                            runSpacing: 4,
-                            children: [
-                              for (final id in _tags)
-                                if (store.tags[id] case final tag?) TagPill(tag: tag),
-                            ],
-                          ),
-                  ),
-                ),
-                if (_files.length <= 1) ...[
-                  const SizedBox(height: Insets.md),
-                  TextField(
-                    controller: _asn,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(labelText: l.asn, prefixIcon: const Icon(Icons.tag)),
+                  ],
+                  const SizedBox(height: Insets.lg),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
+                      const SizedBox(width: Insets.sm),
+                      Expanded(child: Text(l.uploadOcrHint, style: theme.textTheme.bodySmall)),
+                    ],
                   ),
                 ],
-                const SizedBox(height: Insets.lg),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
-                    const SizedBox(width: Insets.sm),
-                    Expanded(child: Text(l.uploadOcrHint, style: theme.textTheme.bodySmall)),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

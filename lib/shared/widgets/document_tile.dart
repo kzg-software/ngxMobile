@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/document_pane.dart';
 import '../../app/providers.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
@@ -62,6 +63,8 @@ class DocumentTile extends ConsumerWidget {
     final isFavorite = ref.watch(favoriteIdsProvider.select((s) => s.value?.contains(document.id) ?? false));
     final isOffline = ref.watch(pinnedIdsProvider.select((s) => s.value?.contains(document.id) ?? false));
     final compact = layout == DocumentListLayout.compact;
+    // Shown in the detail pane next to the list (wide windows).
+    final active = !selectionMode && isInDocumentPane(context, ref, document.id);
     final correspondent = labels.find(LabelKind.correspondent, document.correspondentId);
     final type = labels.find(LabelKind.documentType, document.documentTypeId);
     final tags = document.tagIds.map((id) => labels.tags[id]).whereType<Label>().toList();
@@ -90,10 +93,10 @@ class DocumentTile extends ConsumerWidget {
         : DocumentThumbnail(document: document, width: 48, height: 64, radius: Radii.md);
 
     return Semantics(
-      selected: selected,
+      selected: selected || active,
       button: true,
       child: Material(
-        color: selected ? scheme.secondaryContainer : Colors.transparent,
+        color: selected || active ? scheme.secondaryContainer : Colors.transparent,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
@@ -203,8 +206,9 @@ class DocumentGridTile extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final labels = ref.watch(labelStoreProvider);
     final correspondent = labels.find(LabelKind.correspondent, document.correspondentId);
+    final active = !selectionMode && isInDocumentPane(context, ref, document.id);
     return Material(
-      color: selected ? scheme.secondaryContainer : settingsCardColor(scheme),
+      color: selected || active ? scheme.secondaryContainer : settingsCardColor(scheme),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(SettingsGroup.outerRadius)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

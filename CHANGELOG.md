@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- Page view in the PDF viewer (⋮ → Page view, or Settings → Appearance → Document viewer):
+  scroll continuously as before, turn single pages sideways, or show two pages side by side like
+  a book (with the cover alone; one page at a time when the screen is taller than wide). Swipe or
+  tap the left or right edge to turn the page (#20).
+- Tablet layout: on wide screens (tablets in landscape, foldables, desktops) documents open next
+  to the list instead of on a page of their own; the shown document is highlighted, back or ✕
+  closes it, and turning the tablet keeps it open. The start page uses two columns, the
+  navigation rail shows labels and the "+" button, and settings and forms keep a readable width.
+
 ## [1.6.0] - 2026-12-06
 
 Everything from 1.6.0-beta.1, plus the changes since.

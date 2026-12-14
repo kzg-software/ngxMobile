@@ -1107,6 +1107,12 @@ abstract class AppLocalizations {
   /// **'Android certificate store: {alias}'**
   String clientCertificateSystem(String alias);
 
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
   /// No description provided for @color.
   ///
   /// In en, this message translates to:
@@ -1598,6 +1604,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Document types'**
   String get documentTypes;
+
+  /// No description provided for @documentViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Document viewer'**
+  String get documentViewer;
 
   /// No description provided for @documents.
   ///
@@ -2853,6 +2865,12 @@ abstract class AppLocalizations {
   /// **'New template'**
   String get newTemplate;
 
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
   /// No description provided for @no.
   ///
   /// In en, this message translates to:
@@ -3411,6 +3429,36 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 page} other{{count} pages}}'**
   String pageCount(int count);
 
+  /// No description provided for @pageMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Page view'**
+  String get pageMode;
+
+  /// No description provided for @pageModeContinuous.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll continuously'**
+  String get pageModeContinuous;
+
+  /// No description provided for @pageModeFacing.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pages (book)'**
+  String get pageModeFacing;
+
+  /// No description provided for @pageModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Single and two pages: swipe sideways or tap the left or right edge to turn the page. Two pages are shown side by side when the screen is wider than tall.'**
+  String get pageModeHint;
+
+  /// No description provided for @pageModeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single pages'**
+  String get pageModeSingle;
+
   /// No description provided for @pageNumber.
   ///
   /// In en, this message translates to:
@@ -3452,6 +3500,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pages'**
   String get pages;
+
+  /// No description provided for @pagesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages {pages} of {count}'**
+  String pagesOf(String pages, int count);
 
   /// No description provided for @pagesSelected.
   ///
@@ -3584,6 +3638,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This file type cannot be displayed in the app.'**
   String get previewUnavailableMessage;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
 
   /// No description provided for @privacy.
   ///
@@ -4118,6 +4178,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select all'**
   String get selectAll;
+
+  /// No description provided for @selectDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'No document selected'**
+  String get selectDocument;
+
+  /// No description provided for @selectDocumentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a document on the left to see its details here.'**
+  String get selectDocumentMessage;
 
   /// No description provided for @selectedCount.
   ///

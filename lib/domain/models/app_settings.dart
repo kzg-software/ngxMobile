@@ -7,6 +7,10 @@ enum AppThemeMode { system, light, dark }
 
 enum DocumentListLayout { comfortable, compact, grid }
 
+/// How the PDF viewer shows pages: scrolling down continuously, or turning
+/// pages sideways one at a time or two side by side like a book.
+enum PdfPageMode { continuous, single, facing }
+
 enum StartPage { dashboard, documents, search, favorites }
 
 enum DashboardSection { overview, quickActions, inbox, recentlyAdded, recentlyOpened, favorites, savedSearches }
@@ -30,6 +34,7 @@ class AppSettings {
     this.dynamicColor = true,
     this.accentColor = 0xFF17845C,
     this.listLayout = DocumentListLayout.comfortable,
+    this.pdfPageMode = PdfPageMode.continuous,
     this.reduceMotion = false,
     this.floatingNavBar = false,
     this.onboardingDone = false,
@@ -80,6 +85,7 @@ class AppSettings {
   final bool dynamicColor;
   final int accentColor;
   final DocumentListLayout listLayout;
+  final PdfPageMode pdfPageMode;
   final bool reduceMotion;
 
   /// Bottom navigation as a floating, rounded bar above the content.
@@ -161,6 +167,7 @@ class AppSettings {
     bool? dynamicColor,
     int? accentColor,
     DocumentListLayout? listLayout,
+    PdfPageMode? pdfPageMode,
     bool? reduceMotion,
     bool? floatingNavBar,
     bool? onboardingDone,
@@ -202,6 +209,7 @@ class AppSettings {
     dynamicColor: dynamicColor ?? this.dynamicColor,
     accentColor: accentColor ?? this.accentColor,
     listLayout: listLayout ?? this.listLayout,
+    pdfPageMode: pdfPageMode ?? this.pdfPageMode,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     floatingNavBar: floatingNavBar ?? this.floatingNavBar,
     onboardingDone: onboardingDone ?? this.onboardingDone,
@@ -245,6 +253,7 @@ class AppSettings {
     'dynamicColor': dynamicColor,
     'accentColor': accentColor,
     'listLayout': listLayout.name,
+    'pdfPageMode': pdfPageMode.name,
     'reduceMotion': reduceMotion,
     'floatingNavBar': floatingNavBar,
     'onboardingDone': onboardingDone,
@@ -298,6 +307,7 @@ class AppSettings {
       dynamicColor: pick('dynamicColor', d.dynamicColor),
       accentColor: pick('accentColor', d.accentColor),
       listLayout: pickEnum(DocumentListLayout.values, 'listLayout', d.listLayout),
+      pdfPageMode: pickEnum(PdfPageMode.values, 'pdfPageMode', d.pdfPageMode),
       reduceMotion: pick('reduceMotion', d.reduceMotion),
       floatingNavBar: pick('floatingNavBar', d.floatingNavBar),
       onboardingDone: pick('onboardingDone', d.onboardingDone),

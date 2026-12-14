@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/document_pane.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/sync_controller.dart';
@@ -52,77 +53,107 @@ class DashboardPage extends ConsumerWidget {
       sliver: child,
     );
 
+    List<Widget> slivers(DashboardSection section) => switch (section) {
+      DashboardSection.overview => [padded(const SliverToBoxAdapter(child: _Overview()))],
+      DashboardSection.quickActions => [padded(const SliverToBoxAdapter(child: _QuickAccess()))],
+      DashboardSection.recentlyAdded => [const SliverToBoxAdapter(child: _RecentlyAdded())],
+      DashboardSection.inbox => [padded(const _InboxSection())],
+      DashboardSection.recentlyOpened => [
+        padded(_DocumentSection(title: l.recentlyOpened, provider: recentDocumentsProvider)),
+      ],
+      DashboardSection.favorites => [
+        padded(
+          _DocumentSection(
+            title: l.navFavorites,
+            provider: favoritesProvider,
+            onShowAll: () => context.go(Routes.favorites),
+          ),
+        ),
+      ],
+      DashboardSection.savedSearches => [padded(const _SavedSearches())],
+    };
+
     return Scaffold(
       backgroundColor: background,
-      floatingActionButton: FloatingActionButton(
-        heroTag: 'add-document',
-        tooltip: l.addDocument,
-        onPressed: () => showAddDocumentSheet(context, ref),
-        child: const Icon(Icons.add),
-      ),
-      body: RefreshIndicator(
-        onRefresh: () => _refresh(ref),
-        child: CustomScrollView(
-          slivers: [
-            // Server name in one row with the settings and profile buttons.
-            SliverAppBar(
-              pinned: true,
-              backgroundColor: background,
-              title: Text(session?.profile.name ?? l.appTitle),
-              actions: [
-                IconButton(
-                  tooltip: l.settings,
-                  icon: const Icon(Icons.settings_outlined),
-                  onPressed: () => context.push(Routes.settings),
+      // On wider windows the navigation rail has the "+" button.
+      floatingActionButton: WindowSize.of(context).isCompact
+          ? FloatingActionButton(
+              heroTag: 'add-document',
+              tooltip: l.addDocument,
+              onPressed: () => showAddDocumentSheet(context, ref),
+              child: const Icon(Icons.add),
+            )
+          : null,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          // Tablets and other wide windows: two columns.
+          final wide = constraints.maxWidth >= 900;
+          return RefreshIndicator(
+            onRefresh: () => _refresh(ref),
+            child: CustomScrollView(
+              slivers: [
+                // Server name in one row with the settings and profile buttons.
+                SliverAppBar(
+                  pinned: true,
+                  backgroundColor: background,
+                  title: Text(session?.profile.name ?? l.appTitle),
+                  actions: [
+                    IconButton(
+                      tooltip: l.settings,
+                      icon: const Icon(Icons.settings_outlined),
+                      onPressed: () => context.push(Routes.settings),
+                    ),
+                    const ProfileSwitcherButton(),
+                    const SizedBox(width: Insets.sm),
+                  ],
                 ),
-                const ProfileSwitcherButton(),
-                const SizedBox(width: Insets.sm),
-              ],
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.md, Insets.md),
-                child: SearchBar(
-                  hintText: l.searchDocuments,
-                  leading: const Icon(Icons.search),
-                  elevation: const WidgetStatePropertyAll(0),
-                  backgroundColor: WidgetStatePropertyAll(settingsCardColor(Theme.of(context).colorScheme)),
-                  onTap: () => context.go(Routes.search),
-                  // Opening the search tab is the action; no typing here.
-                  readOnly: true,
-                  keyboardType: TextInputType.none,
-                ),
-              ),
-            ),
-            if (offline) const SliverToBoxAdapter(child: OfflineBanner()),
-            for (final section in sections)
-              ...switch (section) {
-                DashboardSection.overview => [padded(const SliverToBoxAdapter(child: _Overview()))],
-                DashboardSection.quickActions => [padded(const SliverToBoxAdapter(child: _QuickAccess()))],
-                DashboardSection.recentlyAdded => [const SliverToBoxAdapter(child: _RecentlyAdded())],
-                DashboardSection.inbox => [padded(const _InboxSection())],
-                DashboardSection.recentlyOpened => [
-                  padded(_DocumentSection(title: l.recentlyOpened, provider: recentDocumentsProvider)),
-                ],
-                DashboardSection.favorites => [
-                  padded(
-                    _DocumentSection(
-                      title: l.navFavorites,
-                      provider: favoritesProvider,
-                      onShowAll: () => context.go(Routes.favorites),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(Insets.md, Insets.xs, Insets.md, Insets.md),
+                    child: SearchBar(
+                      hintText: l.searchDocuments,
+                      leading: const Icon(Icons.search),
+                      elevation: const WidgetStatePropertyAll(0),
+                      backgroundColor: WidgetStatePropertyAll(settingsCardColor(Theme.of(context).colorScheme)),
+                      onTap: () => context.go(Routes.search),
+                      // Opening the search tab is the action; no typing here.
+                      readOnly: true,
+                      keyboardType: TextInputType.none,
                     ),
                   ),
+                ),
+                if (offline) const SliverToBoxAdapter(child: OfflineBanner()),
+                if (!wide)
+                  for (final section in sections) ...slivers(section)
+                else ...[
+                  SliverCrossAxisGroup(
+                    slivers: [
+                      for (final column in [_leftColumn, _rightColumn])
+                        SliverCrossAxisExpanded(
+                          flex: 1,
+                          sliver: SliverMainAxisGroup(
+                            slivers: [for (final section in sections.where(column.contains)) ...slivers(section)],
+                          ),
+                        ),
+                    ],
+                  ),
+                  // Below the columns, over the full width.
+                  for (final section in sections.where((s) => s == DashboardSection.recentlyAdded)) ...slivers(section),
                 ],
-                DashboardSection.savedSearches => [padded(const _SavedSearches())],
-              },
-            // Room for the "+" button.
-            SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 96)),
-          ],
-        ),
+                // Room for the "+" button.
+                SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).bottom + 96)),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 }
+
+/// Sections in the left and right column of the two-column dashboard.
+const _leftColumn = {DashboardSection.overview, DashboardSection.quickActions, DashboardSection.savedSearches};
+const _rightColumn = {DashboardSection.inbox, DashboardSection.recentlyOpened, DashboardSection.favorites};
 
 /// Inbox card plus document count and sync state.
 class _Overview extends ConsumerWidget {
@@ -406,7 +437,7 @@ class _RecentlyAdded extends ConsumerWidget {
                   shrinkExtent: 120,
                   padding: const EdgeInsets.symmetric(horizontal: Insets.sm),
                   shape: RoundedRectangleBorder(borderRadius: Radii.all(Radii.xl)),
-                  onTap: (i) => context.push(Routes.document(docs[i].id)),
+                  onTap: (i) => openDocument(context, ref, docs[i].id),
                   children: [
                     for (final doc in docs)
                       LayoutBuilder(
@@ -508,14 +539,14 @@ class _DocumentSection extends ConsumerWidget {
 }
 
 /// Documents as a grouped card list.
-class _DocumentCards extends StatelessWidget {
+class _DocumentCards extends ConsumerWidget {
   const _DocumentCards({required this.documents});
 
   final List<PaperlessDocument> documents;
 
   @override
-  Widget build(BuildContext context) => SettingsGroup(
-    children: [for (final d in documents) DocumentTile(document: d, onTap: () => context.push(Routes.document(d.id)))],
+  Widget build(BuildContext context, WidgetRef ref) => SettingsGroup(
+    children: [for (final d in documents) DocumentTile(document: d, onTap: () => openDocument(context, ref, d.id))],
   );
 }
 

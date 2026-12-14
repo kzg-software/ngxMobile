@@ -47,7 +47,8 @@ _Real screenshots of the app (Android 15 emulator) running against a Paperless-n
 - **Documents** – infinite scroll, sorting (date, title, correspondent, …), combinable filters, multi-select bulk editing, detail view with metadata, OCR text, notes and history, editing, archiving, delete & trash, share links.
 - **Custom fields** – view, edit, add and remove values of all field types (text, number, amount, date, yes/no, link, selection, document links) and filter by them (ranges, contains, selection, "has field") – online and offline.
 - **Edit pages** – rotate, delete pages, split a document and merge several documents; Paperless-ngx edits the PDF on the server.
-- **PDF viewer** – zoom, page jump, thumbnails overview, fullscreen, works offline.
+- **Tablet layout** – list and document details side by side, two-column start page, navigation rail.
+- **PDF viewer** – continuous scrolling or turning pages sideways (single pages or two pages like a book), zoom, page jump, thumbnails overview, fullscreen, works offline.
 - **Search** – Paperless full-text index (ranked, highlighted), title/content mode, autocomplete, history, saved searches.
 - **Upload** – files, gallery, camera, edge-detecting document scanner, "Share to ngxMobile" (Android), persistent queue with progress, retry and status. OCR is done by Paperless-ngx.
 - **Offline-first** – local mirror of all metadata (optionally OCR text), offline PDFs (single documents, favourites or all documents), edits queued and synced later with **conflict detection** – newer server data is never silently overwritten.

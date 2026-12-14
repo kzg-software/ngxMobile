@@ -575,6 +575,9 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get close => 'Закрыть';
+
+  @override
   String get color => 'Цвет';
 
   @override
@@ -944,6 +947,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get documentTypes => 'Типы документов';
+
+  @override
+  String get documentViewer => 'Просмотр документов';
 
   @override
   String get documents => 'Документы';
@@ -1668,6 +1674,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get newTemplate => 'Новый шаблон';
 
   @override
+  String get nextPage => 'Следующая страница';
+
+  @override
   String get no => 'Нет';
 
   @override
@@ -2002,6 +2011,22 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get pageMode => 'Вид страниц';
+
+  @override
+  String get pageModeContinuous => 'Непрерывная прокрутка';
+
+  @override
+  String get pageModeFacing => 'Разворот (книга)';
+
+  @override
+  String get pageModeHint =>
+      'По одной странице и разворот: листайте свайпом в сторону или нажатием на левый или правый край. Разворот показывается при горизонтальной ориентации экрана.';
+
+  @override
+  String get pageModeSingle => 'По одной странице';
+
+  @override
   String pageNumber(int page) {
     return 'Страница $page';
   }
@@ -2027,6 +2052,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pages => 'Страницы';
+
+  @override
+  String pagesOf(String pages, int count) {
+    return 'Страницы $pages из $count';
+  }
 
   @override
   String pagesSelected(int count) {
@@ -2108,6 +2138,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get previewUnavailableMessage => 'Приложение не может показать файл этого типа.';
+
+  @override
+  String get previousPage => 'Предыдущая страница';
 
   @override
   String get privacy => 'Конфиденциальность';
@@ -2420,6 +2453,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get selectAll => 'Выбрать всё';
+
+  @override
+  String get selectDocument => 'Документ не выбран';
+
+  @override
+  String get selectDocumentMessage => 'Выберите документ слева, чтобы увидеть его подробности здесь.';
 
   @override
   String selectedCount(int count) {

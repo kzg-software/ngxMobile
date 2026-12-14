@@ -41,6 +41,10 @@ enum WindowSize {
   bool get isCompact => this == WindowSize.compact;
 }
 
+/// Largest width of text content such as settings and forms; wider windows
+/// center it.
+const double readableWidth = 760;
+
 /// Motion durations; collapse to zero when the user reduced motion.
 abstract final class Motion {
   static const short = Duration(milliseconds: 150);

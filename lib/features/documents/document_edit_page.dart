@@ -15,6 +15,7 @@ import '../../domain/models/label.dart';
 import '../../shared/widgets/custom_field_widgets.dart';
 import '../../shared/widgets/label_chips.dart';
 import '../../shared/widgets/label_picker.dart';
+import '../../shared/widgets/readable_width.dart';
 import '../../shared/widgets/states.dart';
 import 'document_providers.dart';
 
@@ -242,129 +243,131 @@ class _EditFormState extends ConsumerState<_EditForm> {
         ),
         body: Form(
           key: _formKey,
-          child: ListView(
-            padding: EdgeInsets.fromLTRB(
-              Insets.page,
-              Insets.sm,
-              Insets.page,
-              MediaQuery.paddingOf(context).bottom + Insets.xxl,
-            ),
-            children: [
-              TextFormField(
-                controller: _title,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(labelText: l.title, prefixIcon: const Icon(Icons.title)),
-                validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
-                onChanged: (_) => setState(() {}),
+          child: ReadableWidth(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                Insets.page,
+                Insets.sm,
+                Insets.page,
+                MediaQuery.paddingOf(context).bottom + Insets.xxl,
               ),
-              const SizedBox(height: Insets.lg),
-              InkWell(
-                borderRadius: Radii.all(Radii.md),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _created ?? DateTime.now(),
-                    firstDate: DateTime(1900),
-                    lastDate: DateTime(DateTime.now().year + 5),
-                  );
-                  if (picked != null) setState(() => _created = picked);
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(labelText: l.created, prefixIcon: const Icon(Icons.event_outlined)),
-                  child: Text(formatDate(context, _created)),
+              children: [
+                TextFormField(
+                  controller: _title,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(labelText: l.title, prefixIcon: const Icon(Icons.title)),
+                  validator: (v) => (v?.trim().isEmpty ?? true) ? l.fieldRequired : null,
+                  onChanged: (_) => setState(() {}),
                 ),
-              ),
-              if (dateSuggestions.isNotEmpty)
-                _Suggestions(
-                  children: [
-                    for (final d in dateSuggestions)
-                      ActionChip(
-                        avatar: const Icon(Icons.auto_awesome, size: 16),
-                        label: Text(formatDate(context, d)),
-                        onPressed: () => setState(() => _created = d),
-                      ),
-                  ],
-                ),
-              const SizedBox(height: Insets.lg),
-              labelField(
-                LabelKind.correspondent,
-                Icons.person_outline,
-                _correspondent,
-                (v) => _correspondent = v,
-                suggestions?.correspondents ?? const [],
-              ),
-              const SizedBox(height: Insets.lg),
-              labelField(
-                LabelKind.documentType,
-                Icons.category_outlined,
-                _type,
-                (v) => _type = v,
-                suggestions?.documentTypes ?? const [],
-              ),
-              const SizedBox(height: Insets.lg),
-              labelField(
-                LabelKind.storagePath,
-                Icons.folder_outlined,
-                _storagePath,
-                (v) => _storagePath = v,
-                suggestions?.storagePaths ?? const [],
-              ),
-              const SizedBox(height: Insets.lg),
-              InkWell(
-                borderRadius: Radii.all(Radii.md),
-                onTap: () async {
-                  final result = await pickLabels(context, kind: LabelKind.tag, selected: _tags);
-                  if (result != null) setState(() => _tags = result);
-                },
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l.tags,
-                    prefixIcon: const Icon(Icons.sell_outlined),
-                    suffixIcon: const Icon(Icons.arrow_drop_down),
+                const SizedBox(height: Insets.lg),
+                InkWell(
+                  borderRadius: Radii.all(Radii.md),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: _created ?? DateTime.now(),
+                      firstDate: DateTime(1900),
+                      lastDate: DateTime(DateTime.now().year + 5),
+                    );
+                    if (picked != null) setState(() => _created = picked);
+                  },
+                  child: InputDecorator(
+                    decoration: InputDecoration(labelText: l.created, prefixIcon: const Icon(Icons.event_outlined)),
+                    child: Text(formatDate(context, _created)),
                   ),
-                  child: _tags.isEmpty
-                      ? Text(l.noTags)
-                      : Wrap(
-                          spacing: 4,
-                          runSpacing: 4,
-                          children: [
-                            for (final id in _tags)
-                              if (store.tags[id] case final tag?) TagPill(tag: tag),
-                          ],
+                ),
+                if (dateSuggestions.isNotEmpty)
+                  _Suggestions(
+                    children: [
+                      for (final d in dateSuggestions)
+                        ActionChip(
+                          avatar: const Icon(Icons.auto_awesome, size: 16),
+                          label: Text(formatDate(context, d)),
+                          onPressed: () => setState(() => _created = d),
                         ),
+                    ],
+                  ),
+                const SizedBox(height: Insets.lg),
+                labelField(
+                  LabelKind.correspondent,
+                  Icons.person_outline,
+                  _correspondent,
+                  (v) => _correspondent = v,
+                  suggestions?.correspondents ?? const [],
                 ),
-              ),
-              if (tagSuggestions.isNotEmpty)
-                _Suggestions(
-                  children: [
-                    for (final id in tagSuggestions)
-                      ActionChip(
-                        avatar: const Icon(Icons.add, size: 16),
-                        label: Text(store.tags[id]!.name),
-                        onPressed: () => setState(() => _tags = {..._tags, id}),
-                      ),
-                  ],
+                const SizedBox(height: Insets.lg),
+                labelField(
+                  LabelKind.documentType,
+                  Icons.category_outlined,
+                  _type,
+                  (v) => _type = v,
+                  suggestions?.documentTypes ?? const [],
                 ),
-              const SizedBox(height: Insets.lg),
-              TextFormField(
-                controller: _asn,
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                decoration: InputDecoration(labelText: l.asn, prefixIcon: const Icon(Icons.tag)),
-                onChanged: (_) => setState(() {}),
-              ),
-              ..._customFieldSection(context),
-              if (ref.watch(isOfflineProvider)) ...[
-                const SizedBox(height: Insets.xl),
-                Row(
-                  children: [
-                    const Icon(Icons.cloud_off_outlined, size: 18),
-                    const SizedBox(width: Insets.sm),
-                    Expanded(child: Text(l.editOfflineHint, style: Theme.of(context).textTheme.bodySmall)),
-                  ],
+                const SizedBox(height: Insets.lg),
+                labelField(
+                  LabelKind.storagePath,
+                  Icons.folder_outlined,
+                  _storagePath,
+                  (v) => _storagePath = v,
+                  suggestions?.storagePaths ?? const [],
                 ),
+                const SizedBox(height: Insets.lg),
+                InkWell(
+                  borderRadius: Radii.all(Radii.md),
+                  onTap: () async {
+                    final result = await pickLabels(context, kind: LabelKind.tag, selected: _tags);
+                    if (result != null) setState(() => _tags = result);
+                  },
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: l.tags,
+                      prefixIcon: const Icon(Icons.sell_outlined),
+                      suffixIcon: const Icon(Icons.arrow_drop_down),
+                    ),
+                    child: _tags.isEmpty
+                        ? Text(l.noTags)
+                        : Wrap(
+                            spacing: 4,
+                            runSpacing: 4,
+                            children: [
+                              for (final id in _tags)
+                                if (store.tags[id] case final tag?) TagPill(tag: tag),
+                            ],
+                          ),
+                  ),
+                ),
+                if (tagSuggestions.isNotEmpty)
+                  _Suggestions(
+                    children: [
+                      for (final id in tagSuggestions)
+                        ActionChip(
+                          avatar: const Icon(Icons.add, size: 16),
+                          label: Text(store.tags[id]!.name),
+                          onPressed: () => setState(() => _tags = {..._tags, id}),
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: Insets.lg),
+                TextFormField(
+                  controller: _asn,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(labelText: l.asn, prefixIcon: const Icon(Icons.tag)),
+                  onChanged: (_) => setState(() {}),
+                ),
+                ..._customFieldSection(context),
+                if (ref.watch(isOfflineProvider)) ...[
+                  const SizedBox(height: Insets.xl),
+                  Row(
+                    children: [
+                      const Icon(Icons.cloud_off_outlined, size: 18),
+                      const SizedBox(width: Insets.sm),
+                      Expanded(child: Text(l.editOfflineHint, style: Theme.of(context).textTheme.bodySmall)),
+                    ],
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

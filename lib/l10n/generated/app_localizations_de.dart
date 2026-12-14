@@ -567,6 +567,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get close => 'Schließen';
+
+  @override
   String get color => 'Farbe';
 
   @override
@@ -904,6 +907,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentTypes => 'Dokumenttypen';
+
+  @override
+  String get documentViewer => 'Dokumentansicht';
 
   @override
   String get documents => 'Dokumente';
@@ -1597,6 +1603,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get newTemplate => 'Neue Vorlage';
 
   @override
+  String get nextPage => 'Nächste Seite';
+
+  @override
   String get no => 'Nein';
 
   @override
@@ -1920,6 +1929,22 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get pageMode => 'Seitenansicht';
+
+  @override
+  String get pageModeContinuous => 'Fortlaufend scrollen';
+
+  @override
+  String get pageModeFacing => 'Doppelseiten (Buch)';
+
+  @override
+  String get pageModeHint =>
+      'Einzel- und Doppelseiten: zur Seite wischen oder auf den linken oder rechten Rand tippen, um umzublättern. Doppelseiten erscheinen nebeneinander, wenn der Bildschirm breiter als hoch ist.';
+
+  @override
+  String get pageModeSingle => 'Einzelseiten';
+
+  @override
   String pageNumber(int page) {
     return 'Seite $page';
   }
@@ -1945,6 +1970,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pages => 'Seiten';
+
+  @override
+  String pagesOf(String pages, int count) {
+    return 'Seiten $pages von $count';
+  }
 
   @override
   String pagesSelected(int count) {
@@ -2025,6 +2055,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get previewUnavailableMessage => 'Dieser Dateityp kann in der App nicht angezeigt werden.';
+
+  @override
+  String get previousPage => 'Vorherige Seite';
 
   @override
   String get privacy => 'Datenschutz';
@@ -2327,6 +2360,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get selectAll => 'Alle auswählen';
+
+  @override
+  String get selectDocument => 'Kein Dokument ausgewählt';
+
+  @override
+  String get selectDocumentMessage => 'Wähle links ein Dokument aus, um hier seine Details zu sehen.';
 
   @override
   String selectedCount(int count) {

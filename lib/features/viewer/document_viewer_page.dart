@@ -11,9 +11,11 @@ import '../../app/providers.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
+import '../../domain/models/app_settings.dart';
 import '../../domain/models/document.dart';
 import '../../shared/widgets/states.dart';
 import '../documents/document_actions.dart';
+import 'pdf_page_modes.dart';
 
 /// In-app viewer for the archived PDF (or image originals).
 ///
@@ -53,6 +55,9 @@ class _ViewerState extends ConsumerState<_Viewer> {
   Object? _error;
   double? _progress;
   int? _page;
+
+  /// Pages shown together (two with facing pages).
+  PdfPageRange? _range;
   int? _pageCount;
   bool _fullscreen = false;
 
@@ -106,6 +111,25 @@ class _ViewerState extends ConsumerState<_Viewer> {
       }
       if (mounted) setState(() => _error = ex);
     }
+  }
+
+  /// Switches the page view and stays on the current page.
+  Future<void> _setPageMode(PdfPageMode mode) async {
+    final page = _page;
+    await ref.read(settingsProvider.notifier).update((s) => s.copyWith(pdfPageMode: mode));
+    if (page == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.isReady) _controller.goToPage(pageNumber: page, duration: Duration.zero);
+    });
+  }
+
+  /// Turns to the previous ([forward] false) or next spread.
+  void _turnPage({required bool forward}) {
+    final range = _controller.currentPageRange;
+    if (range == null) return;
+    final target = forward ? range.lastPageNumber + 1 : range.firstPageNumber - 1;
+    if (target < 1 || target > _controller.pageCount) return;
+    _controller.goToPage(pageNumber: target, duration: Motion.of(context, const Duration(milliseconds: 250)));
   }
 
   void _toggleFullscreen() {
@@ -210,6 +234,8 @@ class _ViewerState extends ConsumerState<_Viewer> {
     final scheme = Theme.of(context).colorScheme;
     final file = _file;
     final isPdf = file != null && file.path.toLowerCase().endsWith('.pdf');
+    final pageMode = ref.watch(settingsProvider.select((s) => s.pdfPageMode));
+    final paged = pageMode != PdfPageMode.continuous;
 
     final appBar = AppBar(
       title: Column(
@@ -218,7 +244,9 @@ class _ViewerState extends ConsumerState<_Viewer> {
           Text(doc.title, maxLines: 1, overflow: TextOverflow.ellipsis),
           if (_pageCount != null)
             Text(
-              l.pageOf(_page ?? 1, _pageCount!),
+              _range != null && _range!.length > 1
+                  ? l.pagesOf(_rangeLabel(_range!), _pageCount!)
+                  : l.pageOf(_page ?? 1, _pageCount!),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
         ],
@@ -243,6 +271,24 @@ class _ViewerState extends ConsumerState<_Viewer> {
               onPressed: _toggleFullscreen,
               child: Text(l.fullscreen),
             ),
+            if (isPdf)
+              SubmenuButton(
+                leadingIcon: const Icon(Icons.auto_stories_outlined),
+                menuChildren: [
+                  for (final (mode, icon, label) in [
+                    (PdfPageMode.continuous, Icons.view_day_outlined, l.pageModeContinuous),
+                    (PdfPageMode.single, Icons.crop_portrait, l.pageModeSingle),
+                    (PdfPageMode.facing, Icons.menu_book_outlined, l.pageModeFacing),
+                  ])
+                    MenuItemButton(
+                      leadingIcon: Icon(icon),
+                      trailingIcon: mode == pageMode ? const Icon(Icons.check) : null,
+                      onPressed: () => _setPageMode(mode),
+                      child: Text(label),
+                    ),
+                ],
+                child: Text(l.pageMode),
+              ),
             if (isPdf)
               MenuItemButton(
                 leadingIcon: const Icon(Icons.find_in_page_outlined),
@@ -281,6 +327,8 @@ class _ViewerState extends ConsumerState<_Viewer> {
         file.path,
         controller: _controller,
         params: PdfViewerParams(
+          layoutStrategy: pdfLayoutFor(pageMode),
+          paging: pdfPagingFor(pageMode),
           backgroundColor: scheme.surfaceContainerHighest,
           pageDropShadow: BoxShadow(
             color: scheme.shadow.withValues(alpha: 0.25),
@@ -292,13 +340,28 @@ class _ViewerState extends ConsumerState<_Viewer> {
             setState(() {
               _pageCount = document.pages.length;
               _page = controller.pageNumber ?? 1;
+              _range = controller.currentPageRange;
             });
           },
           onPageChanged: (page) {
-            if (mounted && page != null) setState(() => _page = page);
+            if (mounted && page != null) {
+              setState(() {
+                _page = page;
+                _range = _controller.currentPageRange;
+              });
+            }
           },
           onGeneralTap: (context, controller, details) {
-            if (details.type == PdfViewerGeneralTapType.tap && _fullscreen) {
+            if (details.type != PdfViewerGeneralTapType.tap) return false;
+            // Like an e-book reader: the outer fifths turn the page.
+            if (paged && controller.isReady) {
+              final x = details.localPosition.dx / controller.viewSize.width;
+              if (x < 0.2 || x > 0.8) {
+                _turnPage(forward: x > 0.8);
+                return true;
+              }
+            }
+            if (_fullscreen) {
               _toggleFullscreen();
               return true;
             }
@@ -308,16 +371,23 @@ class _ViewerState extends ConsumerState<_Viewer> {
           viewerOverlayBuilder: (context, size, handleLinkTap) => [
             PdfViewerScrollThumb(
               controller: _controller,
-              orientation: ScrollbarOrientation.right,
-              thumbSize: const Size(44, 28),
+              // Along the direction the pages are turned.
+              orientation: paged ? ScrollbarOrientation.bottom : ScrollbarOrientation.right,
+              thumbSize: pageMode == PdfPageMode.facing ? const Size(72, 28) : const Size(44, 28),
+              // Above the gesture bar.
+              margin: paged ? MediaQuery.paddingOf(context).bottom + 4 : 2,
               thumbBuilder: (context, thumbSize, pageNumber, controller) => Container(
                 decoration: BoxDecoration(
                   color: scheme.secondaryContainer,
-                  borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)),
+                  borderRadius: paged
+                      ? const BorderRadius.vertical(top: Radius.circular(14))
+                      : const BorderRadius.horizontal(left: Radius.circular(14)),
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  '${pageNumber ?? ''}',
+                  pageMode == PdfPageMode.facing && controller.currentPageRange != null
+                      ? _rangeLabel(controller.currentPageRange!)
+                      : '${pageNumber ?? ''}',
                   style: TextStyle(color: scheme.onSecondaryContainer, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -359,6 +429,9 @@ class _ViewerState extends ConsumerState<_Viewer> {
           : null,
     );
   }
+
+  static String _rangeLabel(PdfPageRange r) =>
+      r.length == 1 ? '${r.firstPageNumber}' : '${r.firstPageNumber}–${r.lastPageNumber}';
 
   static bool _isImagePath(String path) {
     final p = path.toLowerCase();

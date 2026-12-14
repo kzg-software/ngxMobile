@@ -6,6 +6,7 @@ import '../../core/l10n.dart';
 import '../../core/theme/tokens.dart';
 import '../../domain/models/app_settings.dart';
 import '../../shared/widgets/expressive_list.dart';
+import '../../shared/widgets/readable_width.dart';
 
 export '../../shared/widgets/expressive_list.dart';
 
@@ -88,30 +89,33 @@ class SettingsScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: background,
       floatingActionButton: floatingActionButton,
-      body: CustomScrollView(
-        slivers: [
-          // The app-wide title style (titleLarge) would also be used for the
-          // expanded title; without it the large app bar uses its own
-          // headline style when expanded and titleLarge when collapsed.
-          AppBarTheme(
-            data: AppBarThemeData(
-              backgroundColor: background,
-              scrolledUnderElevation: 0,
-              centerTitle: false,
-              systemOverlayStyle: Theme.of(context).appBarTheme.systemOverlayStyle,
+      // Centered at a readable width on tablets, title included.
+      body: ReadableWidth(
+        child: CustomScrollView(
+          slivers: [
+            // The app-wide title style (titleLarge) would also be used for the
+            // expanded title; without it the large app bar uses its own
+            // headline style when expanded and titleLarge when collapsed.
+            AppBarTheme(
+              data: AppBarThemeData(
+                backgroundColor: background,
+                scrolledUnderElevation: 0,
+                centerTitle: false,
+                systemOverlayStyle: Theme.of(context).appBarTheme.systemOverlayStyle,
+              ),
+              child: SliverAppBar.large(title: Text(title), actions: actions),
             ),
-            child: SliverAppBar.large(title: Text(title), actions: actions),
-          ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              Insets.md,
-              Insets.xs,
-              Insets.md,
-              MediaQuery.paddingOf(context).bottom + bottomPadding,
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                Insets.md,
+                Insets.xs,
+                Insets.md,
+                MediaQuery.paddingOf(context).bottom + bottomPadding,
+              ),
+              sliver: SliverList.list(children: children),
             ),
-            sliver: SliverList.list(children: children),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

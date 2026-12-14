@@ -256,6 +256,7 @@
       }
     }
   },
+  "close": "Close",
   "color": "Color",
   "configured": "Configured",
   "confirmBiometric": "Confirm to enable biometric unlock",
@@ -456,6 +457,7 @@
   "documentNotFoundMessage": "It may have been deleted or you lack permission to view it.",
   "documentType": "Document type",
   "documentTypes": "Document types",
+  "documentViewer": "Document viewer",
   "documents": "Documents",
   "downloadApk": "Download APK",
   "downloadProgress": "Downloading… {percent} %",
@@ -784,6 +786,7 @@
   "newPin": "New PIN (4–8 digits)",
   "newSenderAddress": "New sender address",
   "newTemplate": "New template",
+  "nextPage": "Next page",
   "no": "No",
   "noContent": "No text content",
   "noContentMessage": "Paperless-ngx did not recognise any text in this document.",
@@ -953,6 +956,11 @@
       }
     }
   },
+  "pageMode": "Page view",
+  "pageModeContinuous": "Scroll continuously",
+  "pageModeFacing": "Two pages (book)",
+  "pageModeHint": "Single and two pages: swipe sideways or tap the left or right edge to turn the page. Two pages are shown side by side when the screen is wider than tall.",
+  "pageModeSingle": "Single pages",
   "pageNumber": "Page {page}",
   "@pageNumber": {
     "placeholders": {
@@ -984,6 +992,17 @@
     }
   },
   "pages": "Pages",
+  "pagesOf": "Pages {pages} of {count}",
+  "@pagesOf": {
+    "placeholders": {
+      "pages": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "pagesSelected": "{count, plural, =1{1 page selected} other{{count} pages selected}}",
   "@pagesSelected": {
     "placeholders": {
@@ -1027,6 +1046,7 @@
   "preview": "Preview",
   "previewUnavailable": "No preview available",
   "previewUnavailableMessage": "This file type cannot be displayed in the app.",
+  "previousPage": "Previous page",
   "privacy": "Privacy",
   "privacyText": "ngxMobile communicates only with the Paperless-ngx servers you configure and – if the update check is enabled – with api.github.com to look up new versions.\n\nNo analytics, no telemetry, no advertising, no crash reporting to third parties. Document contents never leave your device except to your own server, or when you explicitly share them.\n\nData stored on the device: server profiles (the API token in the Android Keystore / iOS Keychain), document metadata and optionally OCR text, downloaded files, thumbnails, favorites, search history and pending changes. Removing a server profile deletes all of its local data; uninstalling the app removes everything.\n\nThe document scanner uses the system scanner (Google ML Kit on Android, VisionKit on iOS), which processes images on the device.",
   "profileNameOptional": "Profile name (optional)",
@@ -1193,6 +1213,8 @@
   "securityExplanation": "API tokens are stored in the Android Keystore / iOS Keychain. The PIN is only stored as a salted PBKDF2 hash. Documents and the database are kept in the app’s private storage, protected by the operating system’s file encryption.",
   "securityUpdateHint": "This update fixes security issues. Please install it soon.",
   "selectAll": "Select all",
+  "selectDocument": "No document selected",
+  "selectDocumentMessage": "Choose a document on the left to see its details here.",
   "selectedCount": "{count} selected",
   "@selectedCount": {
     "placeholders": {

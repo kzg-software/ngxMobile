@@ -139,6 +139,24 @@ class AppearanceSettingsPage extends ConsumerWidget {
           ],
         ),
         SettingsGroup(
+          title: l.documentViewer,
+          tone: SettingsTone.orange,
+          footer: l.pageModeHint,
+          children: [
+            ChoiceTile<PdfPageMode>(
+              icon: Icons.auto_stories_outlined,
+              title: l.pageMode,
+              value: s.pdfPageMode,
+              options: [
+                (PdfPageMode.continuous, l.pageModeContinuous),
+                (PdfPageMode.single, l.pageModeSingle),
+                (PdfPageMode.facing, l.pageModeFacing),
+              ],
+              onChanged: (v) => updateSettings(ref, (x) => x.copyWith(pdfPageMode: v)),
+            ),
+          ],
+        ),
+        SettingsGroup(
           title: l.motion,
           tone: SettingsTone.teal,
           children: [

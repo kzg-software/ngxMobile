@@ -249,7 +249,68 @@ void main() {
       await app.start(size: const Size(1280, 800));
       expect(find.byType(NavigationRail), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);
-      expect(find.byTooltip('Upload'), findsOneWidget);
+      // Labels under the icons and the "+" button for adding documents.
+      expect(find.descendant(of: find.byType(NavigationRail), matching: find.text('Documents')), findsOneWidget);
+      await app.tap(find.byTooltip('Add document'));
+      expect(find.text('Write letter'), findsOneWidget);
+    });
+  });
+
+  group('Tablet layout', () {
+    const tablet = Size(1280, 800);
+    const documentsFirst = AppSettings(dynamicColor: false, autoSync: false, startPage: StartPage.documents);
+
+    testWidgets('documents open next to the list; close and back return to the hint', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(size: tablet, settings: documentsFirst);
+      expect(find.text('No document selected'), findsOneWidget);
+
+      await app.tap(find.text('Car insurance 2027'));
+      final pane = tester.widget<DocumentDetailPage>(find.byType(DocumentDetailPage));
+      expect(pane.onClose, isNotNull, reason: 'shown in the pane, not as a page');
+      expect(find.byType(DocumentsPage), findsOneWidget, reason: 'the list stays visible');
+      expect(find.text('Electricity bill October'), findsOneWidget);
+
+      // Another document replaces it.
+      await app.tap(find.text('Electricity bill October'));
+      expect(find.byType(DocumentDetailPage), findsOneWidget);
+      expect(tester.widget<DocumentDetailPage>(find.byType(DocumentDetailPage)).documentId, isNot(pane.documentId));
+
+      await app.tap(find.byTooltip('Close'));
+      expect(find.byType(DocumentDetailPage), findsNothing);
+      expect(find.text('No document selected'), findsOneWidget);
+
+      await app.tap(find.text('Car insurance 2027'));
+      await tester.binding.handlePopRoute();
+      await app.settle();
+      expect(find.byType(DocumentDetailPage), findsNothing);
+      expect(find.byType(DocumentsPage), findsOneWidget, reason: 'back only closed the pane');
+    });
+
+    testWidgets('turning the tablet to a narrow window keeps the document open as a page', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(size: tablet, settings: documentsFirst);
+      await app.tap(find.text('Car insurance 2027'));
+      tester.view.physicalSize = const Size(412, 915) * 2.625;
+      await app.settle();
+      final page = tester.widget<DocumentDetailPage>(find.byType(DocumentDetailPage));
+      expect(page.onClose, isNull, reason: 'a page of its own');
+      expect(find.byType(NavigationBar), findsNothing, reason: 'the page covers the navigation');
+    });
+
+    testWidgets('phones open documents as pages', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(settings: documentsFirst);
+      await app.tap(find.text('Car insurance 2027'));
+      expect(tester.widget<DocumentDetailPage>(find.byType(DocumentDetailPage)).onClose, isNull);
+      expect(find.text('No document selected'), findsNothing);
+    });
+
+    testWidgets('the start page uses two columns', (tester) async {
+      final app = AppHarness(tester);
+      await app.start(size: tablet);
+      expect(find.byType(SliverCrossAxisGroup), findsOneWidget);
+      expect(find.text('No document selected'), findsNothing, reason: 'no empty pane next to the start page');
     });
   });
 
