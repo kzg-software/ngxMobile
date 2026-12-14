@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
 ### Added
 - Page view in the PDF viewer (⋮ → Page view, or Settings → Appearance → Document viewer):
   scroll continuously as before, turn single pages sideways, or show two pages side by side like
